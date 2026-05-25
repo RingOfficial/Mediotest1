@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Medioco · video sharing</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', 'Inter', 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: #0b0f15;
+      color: #eef2ff;
+      padding-bottom: 3rem;
+    }
+
+    /* navigation bar */
+    .navbar {
+      background: #0f1219cc;
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #2a2f3f;
+      padding: 0.9rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 1.6rem;
+      letter-spacing: -0.3px;
+    }
+    .logo-icon {
+      background: #3b4bff;
+      width: 32px;
+      height: 32px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 12px rgba(59,75,255,0.3);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.8rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #b9c3e6;
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding: 0.5rem 0.2rem;
+      transition: 0.2s;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-btn:hover {
+      color: white;
+      border-bottom-color: #3b4bff;
+    }
+    .auth-badge {
+      display: flex;
+      gap: 0.7rem;
+      align-items: center;
+    }
+    .guest-chip {
+      background: #232838;
+      padding: 0.3rem 0.9rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #9aa6cf;
+    }
+    .login-sm {
+      background: #3b4bff;
+      border: none;
+      color: white;
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .login-sm:hover {
+      background: #5e6eff;
+    }
+
+    /* main container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* video grid + empty state */
+    .videos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.8rem;
+      margin-top: 1rem;
+    }
+    .video-card {
+      background: #11161f;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid #232a34;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+    .video-card:hover {
+      border-color: #3b4bff66;
+      transform: translateY(-3px);
+    }
+    .thumbnail-area {
+      background: #070b10;
+      aspect-ratio: 16 / 9;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .thumbnail-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .ai-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: #000000aa;
+      backdrop-filter: blur(4px);
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 20px;
+      font-weight: 500;
+      color: #ffb347;
+    }
+    .card-content {
+      padding: 1rem;
+    }
+    .video-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .video-desc {
+      font-size: 0.8rem;
+      color: #9aa6cf;
+      margin: 0.4rem 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.6rem;
+      font-size: 0.75rem;
+      color: #6e7a9e;
+    }
+    .edit-delete {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .icon-btn {
+      background: #1f2532;
+      border: none;
+      color: #b9c3e6;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+    .empty-state {
+      background: #0f121ccc;
+      border: 1px dashed #2f374b;
+      border-radius: 3rem;
+      padding: 3rem;
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    /* modals + overlays */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: #000000cc;
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+    .modal-card {
+      background: #121724;
+      border-radius: 2rem;
+      width: 90%;
+      max-width: 480px;
+      padding: 1.8rem;
+      border: 1px solid #2c3548;
+      box-shadow: 0 25px 40px rgba(0,0,0,0.5);
+    }
+    .modal-card h3 {
+      margin-bottom: 1.2rem;
+      font-size: 1.5rem;
+    }
+    input, textarea, select {
+      width: 100%;
+      background: #0a0f18;
+      border: 1px solid #2a3242;
+      padding: 0.75rem;
+      border-radius: 1rem;
+      color: white;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0.5rem 0 1rem 0;
+      font-size: 0.85rem;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.8rem;
+      margin-top: 0.5rem;
+    }
+    button {
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #3b4bff;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      color: white;
+    }
+    .btn-secondary {
+      background: #262e3f;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 2rem;
+      color: #cfdbf5;
+    }
+    hr {
+      border-color: #232a38;
+      margin: 1rem 0;
+    }
+    .user-stats {
+      background: #0d111acc;
+      border-radius: 1.5rem;
+      padding: 0.8rem 1.2rem;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .danger-btn {
+      background: #3a2c2c;
+      color: #ff9393;
+    }
+    @media (max-width: 640px) {
+      .navbar { flex-direction: column; align-items: stretch; }
+      .nav-links { justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo-area">
+    <span class="logo-icon">▶</span>
+    <span>Medioco</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-btn" id="homeNavBtn">Home</button>
+    <button class="nav-btn" id="uploadNavBtn">Upload</button>
+    <div id="authSection" class="auth-badge">
+      <!-- dynamic content: guest or user -->
+    </div>
+  </div>
+</nav>
+
+<div class="container" id="mainContainer">
+  <!-- dynamic views: home / upload / settings -->
+  <div id="homeView">
+    <h2 style="margin-bottom: 0.5rem;">All Videos</h2>
+    <div id="videoGridContainer" class="videos-grid"></div>
+    <div id="emptyMsg" class="empty-state" style="display: none;">📼 No videos yet. Be the first to upload!</div>
+  </div>
+
+  <div id="uploadView" style="display: none;">
+    <div style="max-width: 600px; margin: 0 auto;">
+      <h2>Upload Video</h2>
+      <input type="text" id="uploadTitle" placeholder="Title" autocomplete="off">
+      <textarea id="uploadDesc" placeholder="Description"></textarea>
+      <input type="text" id="uploadHashtags" placeholder="Hashtags (comma)">
+      <input type="text" id="uploadThumb" placeholder="Thumbnail URL (optional)">
+      <div class="checkbox-label">
+        <input type="checkbox" id="aiCheckbox"> 
+        <label>🤖 This is AI-generated content</label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="cancelUploadBtn">Cancel</button>
+        <button class="btn-primary" id="publishUploadBtn">Publish</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsView" style="display: none;">
+    <div style="max-width: 540px;">
+      <h2>Account Settings</h2>
+      <input type="text" id="displayNameInput" placeholder="Display Name">
+      <textarea id="bioInput" placeholder="Bio"></textarea>
+      <div class="checkbox-label">
+        <input type="checkbox" id="filterAiCheckbox"> 
+        <label>🔘 Filter AI Content (hide AI videos from feed)</label>
+      </div>
+      <h3 style="margin: 1rem 0 0.5rem;">Your Videos</h3>
+      <div id="userVideosList" style="background:#0c101a; border-radius: 1rem; padding: 0.8rem; margin-bottom: 1rem;"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="cancelSettingsBtn">Cancel</button>
+        <button class="btn-primary" id="saveSettingsBtn">Save</button>
+        <button class="btn-secondary danger-btn" id="logoutSettingsBtn">Logout</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- login / signup modals (shared) -->
+<div id="loginModal" class="modal">
+  <div class="modal-card">
+    <h3>Login</h3>
+    <input type="text" id="loginUsername" placeholder="Username">
+    <input type="password" id="loginPassword" placeholder="Password">
+    <div class="modal-actions">
+      <button class="btn-secondary" id="closeLoginModalBtn">Cancel</button>
+      <button class="btn-primary" id="doLoginBtn">Login</button>
+    </div>
+    <hr>
+    <p style="text-align:center; font-size:0.85rem;">No account? <button id="switchToSignupBtn" style="background:none; border:none; color:#5e6eff; cursor:pointer;">Sign up</button></p>
+  </div>
+</div>
+
+<div id="signupModal" class="modal">
+  <div class="modal-card">
+    <h3>Sign up</h3>
+    <input type="text" id="signupUsername" placeholder="Username">
+    <input type="password" id="signupPassword" placeholder="Password">
+    <div class="modal-actions">
+      <button class="btn-secondary" id="closeSignupModalBtn">Cancel</button>
+      <button class="btn-primary" id="doSignupBtn">Create account</button>
+    </div>
+  </div>
+</div>
+
+<!-- edit video modal -->
+<div id="editModal" class="modal">
+  <div class="modal-card">
+    <h3>Edit Video</h3>
+    <input type="text" id="editTitle" placeholder="Title">
+    <input type="text" id="editThumbnail" placeholder="Thumbnail URL">
+    <div class="checkbox-label">
+      <input type="checkbox" id="editAiFlag"> 
+      <label>🤖 Mark as AI-generated content</label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="closeEditModalBtn">Cancel</button>
+      <button class="btn-primary" id="saveEditBtn">Save Changes</button>
+      <button class="btn-secondary danger-btn" id="deleteVideoBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- data models ---
+  let users = JSON.parse(localStorage.getItem('medioco_users')) || [];
+  let videos = JSON.parse(localStorage.getItem('medioco_videos')) || [];
+  let currentUser = null;   // stores { id, username, displayName, bio, filterAi }
+
+  // Helper: persist videos & users
+  function persistAll() {
+    localStorage.setItem('medioco_users', JSON.stringify(users));
+    localStorage.setItem('medioco_videos', JSON.stringify(videos));
+  }
+
+  // default guest user (no login)
+  function setGuest() {
+    currentUser = null;
+    renderNavAuth();
+    renderHomeView();
+    switchToHome();
+  }
+
+  // user helpers
+  function findUserByUsername(uname) {
+    return users.find(u => u.username === uname);
+  }
+
+  function getCurrentUserId() {
+    return currentUser ? currentUser.id : null;
+  }
+
+  function getMyVideos() {
+    if(!currentUser) return [];
+    return videos.filter(v => v.ownerId === currentUser.id);
+  }
+
+  function getFilteredVideos() {
+    if(!currentUser) return videos;  // guest sees all
+    if(currentUser.filterAi) {
+      return videos.filter(v => !v.isAi);
+    }
+    return videos;
+  }
+
+  // --- render home grid
+  function renderHomeView() {
+    const container = document.getElementById('videoGridContainer');
+    const emptyMsgDiv = document.getElementById('emptyMsg');
+    let filtered = getFilteredVideos();
+    // sort newest first
+    filtered.sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if(filtered.length === 0) {
+      container.innerHTML = '';
+      emptyMsgDiv.style.display = 'block';
+      return;
+    }
+    emptyMsgDiv.style.display = 'none';
+    container.innerHTML = filtered.map(video => `
+      <div class="video-card" data-video-id="${video.id}">
+        <div class="thumbnail-area">
+          ${video.thumbnail ? `<img class="thumbnail-img" src="${video.thumbnail}" alt="thumbnail" onerror="this.src='https://placehold.co/400x225/1e2433/ffffff?text=No+preview'">` : `<div style="background:#10141e; width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#5f6c93;">🎬 No thumbnail</div>`}
+          ${video.isAi ? '<span class="ai-badge">🤖 AI</span>' : ''}
+        </div>
+        <div class="card-content">
+          <div class="video-title">${escapeHtml(video.title)}</div>
+          <div class="video-desc">${escapeHtml(video.description?.slice(0,80) || '')} ${video.hashtags ? '<span style="color:#6a7cc0;"> '+escapeHtml(video.hashtags)+'</span>' : ''}</div>
+          <div class="meta-row">
+            <span>👤 ${escapeHtml(video.ownerName || 'unknown')}</span>
+            ${currentUser && video.ownerId === currentUser.id ? `<div class="edit-delete"><button class="icon-btn edit-video-btn" data-id="${video.id}">✏️ Edit</button></div>` : ''}
+          </div>
+        </div>
+      </div>
+    `).join('');
+    // attach edit events
+    document.querySelectorAll('.edit-video-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const vidId = btn.getAttribute('data-id');
+        openEditModal(vidId);
+      });
+    });
+  }
+
+  function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+  // upload video
+  function uploadNewVideo(data) {
+    if(!currentUser) { alert("Please login to upload"); return false; }
+    const newId = Date.now() + '-' + Math.random().toString(36);
+    const newVideo = {
+      id: newId,
+      title: data.title,
+      description: data.description,
+      hashtags: data.hashtags,
+      thumbnail: data.thumbnail || '',
+      isAi: data.isAi || false,
+      ownerId: currentUser.id,
+      ownerName: currentUser.displayName || currentUser.username,
+      createdAt: Date.now()
+    };
+    videos.unshift(newVideo);
+    persistAll();
+    renderHomeView();
+    switchToHome();
+    return true;
+  }
+
+  function updateVideo(videoId, updates) {
+    const index = videos.findIndex(v => v.id === videoId);
+    if(index !== -1 && videos[index].ownerId === currentUser?.id) {
+      videos[index] = { ...videos[index], ...updates };
+      persistAll();
+      renderHomeView();
+    }
+  }
+
+  function deleteVideoById(videoId) {
+    if(!currentUser) return;
+    videos = videos.filter(v => !(v.id === videoId && v.ownerId === currentUser.id));
+    persistAll();
+    renderHomeView();
+    if(document.getElementById('settingsView').style.display !== 'none') renderSettingsView();
+    closeEditModal();
+  }
+
+  // ---- NAVIGATION ----
+  function switchToHome() { document.getElementById('homeView').style.display = 'block'; document.getElementById('uploadView').style.display = 'none'; document.getElementById('settingsView').style.display = 'none'; renderHomeView(); }
+  function switchToUpload() { if(!currentUser) { alert("Please login to upload videos"); return; } document.getElementById('homeView').style.display = 'none'; document.getElementById('uploadView').style.display = 'block'; document.getElementById('settingsView').style.display = 'none'; }
+  function switchToSettings() { if(!currentUser) { alert("Login to access settings"); return; } renderSettingsView(); document.getElementById('homeView').style.display = 'none'; document.getElementById('uploadView').style.display = 'none'; document.getElementById('settingsView').style.display = 'block'; }
+
+  function renderSettingsView() {
+    if(!currentUser) return;
+    document.getElementById('displayNameInput').value = currentUser.displayName || '';
+    document.getElementById('bioInput').value = currentUser.bio || '';
+    document.getElementById('filterAiCheckbox').checked = currentUser.filterAi || false;
+    const myVideos = getMyVideos();
+    const listDiv = document.getElementById('userVideosList');
+    if(myVideos.length === 0) { listDiv.innerHTML = '<div style="color:#7b86a5;">You haven’t uploaded any videos yet.</div>'; }
+    else {
+      listDiv.innerHTML = myVideos.map(v => `<div style="display:flex; justify-content:space-between; margin-bottom: 0.6rem; border-bottom:1px solid #232838; padding-bottom:6px;"><span>📹 ${escapeHtml(v.title)}</span><button class="icon-btn edit-video-from-settings" data-id="${v.id}">edit</button></div>`).join('');
+      document.querySelectorAll('.edit-video-from-settings').forEach(btn => {
+        btn.addEventListener('click', (e) => { openEditModal(btn.getAttribute('data-id')); });
+      });
+    }
+  }
+
+  function saveSettings() {
+    if(!currentUser) return;
+    const newDisplay = document.getElementById('displayNameInput').value.trim();
+    const newBio = document.getElementById('bioInput').value;
+    const filterAiVal = document.getElementById('filterAiCheckbox').checked;
+    const userIndex = users.findIndex(u => u.id === currentUser.id);
+    if(userIndex !== -1) {
+      users[userIndex].displayName = newDisplay || currentUser.username;
+      users[userIndex].bio = newBio;
+      users[userIndex].filterAi = filterAiVal;
+      currentUser = { ...users[userIndex] };
+      persistAll();
+      // update video owner names
+      videos.forEach(v => { if(v.ownerId === currentUser.id) v.ownerName = currentUser.displayName || currentUser.username; });
+      persistAll();
+      renderNavAuth();
+      renderHomeView();
+      alert("Settings saved");
+      switchToHome();
+    }
+  }
+
+  // --- edit modal logic
+  let currentEditVideoId = null;
+  function openEditModal(videoId) {
+    const video = videos.find(v => v.id === videoId);
+    if(!video || !currentUser || video.ownerId !== currentUser.id) { alert("You can only edit your videos"); return; }
+    currentEditVideoId = videoId;
+    document.getElementById('editTitle').value = video.title || '';
+    document.getElementById('editThumbnail').value = video.thumbnail || '';
+    document.getElementById('editAiFlag').checked = video.isAi || false;
+    document.getElementById('editModal').style.display = 'flex';
+  }
+  function closeEditModal() { document.getElementById('editModal').style.display = 'none'; currentEditVideoId = null; }
+  function saveEdit() {
+    if(!currentEditVideoId) return;
+    const newTitle = document.getElementById('editTitle').value;
+    const newThumb = document.getElementById('editThumbnail').value;
+    const newAi = document.getElementById('editAiFlag').checked;
+    updateVideo(currentEditVideoId, { title: newTitle, thumbnail: newThumb, isAi: newAi });
+    closeEditModal();
+  }
+  function deleteCurrentVideo() {
+    if(currentEditVideoId && confirm("Delete this video permanently?")) {
+      deleteVideoById(currentEditVideoId);
+    }
+  }
+
+  // ---- login/signup modals ----
+  const loginModal = document.getElementById('loginModal');
+  const signupModal = document.getElementById('signupModal');
+
+  function showLoginModal() { loginModal.style.display = 'flex'; }
+  function closeLoginModal() { loginModal.style.display = 'none'; }
+  function showSignupModal() { signupModal.style.display = 'flex'; }
+  function closeSignupModal() { signupModal.style.display = 'none'; }
+
+  function doLogin() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const pwd = document.getElementById('loginPassword').value;
+    const user = users.find(u => u.username === username && u.password === pwd);
+    if(user) {
+      currentUser = { ...user };
+      renderNavAuth();
+      closeLoginModal();
+      renderHomeView();
+      switchToHome();
+    } else { alert("Invalid credentials"); }
+  }
+  function doSignup() {
+    const username = document.getElementById('signupUsername').value.trim();
+    const pwd = document.getElementById('signupPassword').value;
+    if(!username || !pwd) { alert("Username and password required"); return; }
+    if(users.find(u=> u.username === username)) { alert("Username taken"); return; }
+    const newId = Date.now() + '-' + Math.random();
+    const newUser = { id: newId, username, password: pwd, displayName: username, bio: "", filterAi: false };
+    users.push(newUser);
+    persistAll();
+    currentUser = { ...newUser };
+    renderNavAuth();
+    closeSignupModal();
+    renderHomeView();
+    switchToHome();
+  }
+  function logout() {
+    currentUser = null;
+    renderNavAuth();
+    switchToHome();
+    renderHomeView();
+  }
+
+  function renderNavAuth() {
+    const authDiv = document.getElementById('authSection');
+    if(!currentUser) {
+      authDiv.innerHTML = `<div class="guest-chip">👤 Guest</div><button id="navLoginBtn" class="login-sm">Login</button>`;
+      document.getElementById('navLoginBtn')?.addEventListener('click', showLoginModal);
+    } else {
+      const name = currentUser.displayName || currentUser.username;
+      authDiv.innerHTML = `<div class="guest-chip" style="background:#282f41;">👤 ${escapeHtml(name)}</div><button id="settingsNavBtn" class="login-sm">⚙️ Account</button>`;
+      document.getElementById('settingsNavBtn')?.addEventListener('click', switchToSettings);
+    }
+  }
+
+  // --- UI event listeners ---
+  document.getElementById('homeNavBtn').addEventListener('click', switchToHome);
+  document.getElementById('uploadNavBtn').addEventListener('click', switchToUpload);
+  document.getElementById('cancelUploadBtn').addEventListener('click', switchToHome);
+  document.getElementById('publishUploadBtn').addEventListener('click', () => {
+    const title = document.getElementById('uploadTitle').value.trim();
+    if(!title) { alert("Title required"); return; }
+    uploadNewVideo({
+      title: title,
+      description: document.getElementById('uploadDesc').value,
+      hashtags: document.getElementById('uploadHashtags').value,
+      thumbnail: document.getElementById('uploadThumb').value,
+      isAi: document.getElementById('aiCheckbox').checked
+    });
+    document.getElementById('uploadTitle').value = '';
+    document.getElementById('uploadDesc').value = '';
+    document.getElementById('uploadHashtags').value = '';
+    document.getElementById('uploadThumb').value = '';
+    document.getElementById('aiCheckbox').checked = false;
+  });
+  document.getElementById('cancelSettingsBtn').addEventListener('click', switchToHome);
+  document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
+  document.getElementById('logoutSettingsBtn').addEventListener('click', () => { logout(); switchToHome(); });
+  document.getElementById('closeLoginModalBtn').addEventListener('click', closeLoginModal);
+  document.getElementById('doLoginBtn').addEventListener('click', doLogin);
+  document.getElementById('switchToSignupBtn').addEventListener('click', () => { closeLoginModal(); showSignupModal(); });
+  document.getElementById('closeSignupModalBtn').addEventListener('click', closeSignupModal);
+  document.getElementById('doSignupBtn').addEventListener('click', doSignup);
+  document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+  document.getElementById('saveEditBtn').addEventListener('click', saveEdit);
+  document.getElementById('deleteVideoBtn').addEventListener('click', deleteCurrentVideo);
+  window.addEventListener('click', (e) => { if(e.target === loginModal) closeLoginModal(); if(e.target === signupModal) closeSignupModal(); if(e.target === document.getElementById('editModal')) closeEditModal(); });
+
+  // initialize demo data if empty (so not empty)
+  if(users.length === 0) {
+    const demoId = Date.now();
+    users.push({ id: demoId, username: "demo", password: "demo", displayName: "Demo Creator", bio: "video lover", filterAi: false });
+    videos.push({ id: "v1", title: "Welcome to Medioco", description: "Share your stories", hashtags: "#demo", thumbnail: "https://picsum.photos/id/1015/400/225", isAi: false, ownerId: demoId, ownerName: "Demo Creator", createdAt: Date.now() });
+    persistAll();
+  }
+  setGuest();
+  renderHomeView();
+</script>
+</body>
+</html>
